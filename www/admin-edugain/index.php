@@ -22,8 +22,24 @@ $queryStr = '';
 foreach (['tab', 'idp', 'id'] as $param) {
   $queryStr .= isset($_GET[$param]) ? sprintf('%s=%s&', $param, urlencode($_GET[$param])) : '';
 }
+$queryStrShow = (isset($_GET['show']) && $_GET['show'] == 'all') ? '&show=all' : '';
+
+$extraContent = sprintf(
+  '%s            <li role="presentation" class="nav-item dropdown">
+              <a class="nav-link dropdown-toggle" data-toggle="dropdown" href="#" role="button" aria-haspopup="true"' .
+      ' aria-expanded="false">
+              %s
+              <div class="dropdown-menu">
+                <a class="dropdown-item" href=".?tab=apiKey%s">%s</a>%s',
+  "\n",
+  _('Settings'),
+  $queryStrShow,
+  _('API Keys'),
+  "\n"
+);
 
 if (isset($_SERVER['saml_entitlement'])) {
+  $showAll = false;
   foreach (explode(';', $_SERVER['saml_entitlement']) as $entitlement) {
     switch ($entitlement) {
       case 'urn:geant:eduteams.org:service:eduteams:group:eduGAIN:eduGAIN-OT#eduteams.org':
@@ -31,6 +47,8 @@ if (isset($_SERVER['saml_entitlement'])) {
       case 'urn:geant:eduteams.org:service:eduteams:group:eduGAIN:release-check-admin#eduteams.org':
         if (isset($_GET['show']) && $_GET['show'] == 'all') {
           $admin->setFullAdmin();
+          $showAll = true;
+        } else {
         }
         $fullAdmin = true;
         break;
@@ -48,25 +66,22 @@ if (isset($_SERVER['saml_entitlement'])) {
     }
   }
   if ($fullAdmin) {
-    $extraContent = sprintf(
-      '%s            <li role="presentation" class="nav-item dropdown">
-              <a class="nav-link dropdown-toggle" data-toggle="dropdown" href="#" role="button" aria-haspopup="true"' .
-      ' aria-expanded="false">
-              %s
-              <div class="dropdown-menu">
-                <a class="dropdown-item" href=".?%sshow=all">%s</a>
-                <a class="dropdown-item" href=".?%sshow=reg">%s</a>
-              </div>
-            </li>',
-      "\n",
-      _('Filter'),
+    $extraContent .= sprintf(
+      '                <a class="dropdown-item" href=".?%sshow=%s">%s</a>%s',
       $queryStr,
-      _('All registrationAuthorities'),
-      $queryStr,
-      _('Your registered registrationAuthorities')
+      $showAll ? 'reg' : 'all',
+      $showAll ? _('Show your registered registrationAuthorities') : _('Show all registrationAuthorities'),
+      "\n"
     );
   }
 }
+$extraContent .= sprintf(
+  '                <a class="dropdown-item" href=".?tab=profile%s">%s</a>
+              </div>
+            </li>',
+  $queryStrShow,
+  _('Profile')
+);
 
 $html->showHTMLHead();
 $html->showContentHeader($queryStr, $extraContent);
@@ -117,22 +132,110 @@ if ($tab != '') {
           $display->showResultsECTests($_GET['idp'], $testrun, false);
         }
         break;
+      case 'profile':
+        printf('      <div class="row">
+        <div class="col">
+          <h3>' . _('Your profile') . '</h3>
+          ' . _('This is what we got from eduTEAMS') . ':
+          <table class="table table-striped table-bordered">%s', "\n");
+        foreach ($_SERVER as $key => $value) {
+          if (substr($key, 0, 5) == 'saml_') {
+            $value = str_replace(";", "<br>", $value);
+            printf('            <tr><td>%s</td><td>%s</td></tr>%s', substr($key, 5), $value, "\n");
+          }
+        }
+        printf('          </table>%s        </div>%s      </div>%s', "\n", "\n", "\n");
+        break;
+      case 'apiKey':
+        printf('      <div class="row">
+        <div class="col">
+          <h3>' . _('API Keys') . '</h3>%s', "\n");
+        if (isset($_GET['removeKey']) && isset($_SERVER['saml_subject-id']) && isset($_GET['id'])) {
+          $admin->removeApiKey($_SERVER['saml_subject-id'], $_GET['id']);
+          print '          ' . _('Key removed') . ".<hr>\n";
+        }
+        if (isset($_GET['addKey']) && isset($_SERVER['saml_subject-id']) && isset($_SERVER['saml_mail'])) {
+          if (isset($_GET['regAuth'])) {
+            if (isset($admin->getRegAuth()[$_GET['regAuth']]) || ($fullAdmin && $_GET['regAuth'] == '*')) {
+              if (sizeof($admin->getApiKeys($_SERVER['saml_subject-id'], $_GET['regAuth'])) > 2) {
+                printf('          ' . _('You already have %d keys registered.') . ' ' . _('Please remove one.'), 3);
+              } else {
+                $code = $admin->createApiKey($_SERVER['saml_subject-id'], $_GET['regAuth'], $_SERVER['saml_mail']);
+                printf(
+                  '          ' . _('API Key created.') . '<br>' . _('Please write this down.') .
+                  '<b><pre>%s</pre></b>%s',
+                  $code,
+                  "\n"
+                );
+              }
+            } else {
+              printf('          ' . _("You doesn't have access to") . ' %s%s', $_GET['regAuth'], "\n");
+            }
+          } else {
+            print "          " . _('Missing regAuth') . "\n";
+          }
+          print "          <hr>\n";
+        }
+        if (isset($_SERVER['saml_subject-id']) && isset($_SERVER['saml_mail'])) {
+          $removeBase = sprintf('<a href=".?tab=apiKey%s&removeKey&id=', $queryStrShow);
+          $removeTail = '"><button type="button" class="btn btn-danger">Remove</button></a>';
+          $admin->showApiKeys($_SERVER['saml_subject-id'], $removeBase, $removeTail);
+          printf('          %s%s', _('Add API Key for'), "\n");
+          foreach ($admin->getRegAuth() as $regAuth) {
+            printf(
+              '          <a href=".?tab=apiKey%s&addKey&regAuth=%s">' .
+              '<button type="button" class="btn btn-success">%s</button></a>%s',
+              $queryStrShow,
+              urlencode($regAuth),
+              $regAuth,
+              "\n"
+            );
+          }
+          if ($fullAdmin) {
+            printf(
+              '          <a href=".?tab=apiKey%s&addKey&regAuth=*">' .
+              '<button type="button" class="btn btn-success">all regAuths</button></a>%s',
+              $queryStrShow,
+              "\n"
+            );
+          }
+        } else {
+          printf(
+            '          %s.<br>%s <a href=".?tab=profile%s">%s</a>%s',
+            _('Missing subject-id and/or mail'),
+            _('Please check'),
+            $queryStrShow,
+            _('Profile'),
+            "\n"
+          );
+        }
+        printf('        </div>%s      </div>%s', "\n", "\n");
+        break;
       default:
     }
   }
   $html->addTableSort('resultTable');
 } else {
-  printf('      <div class="row">
+  if (sizeof($admin->getRegAuth()) > 0) {
+    printf('      <div class="row">
         <div class="col">
           ' . _('You are registered for the following registrationAuthority') . ':
           <ul>%s', "\n");
-  foreach ($admin->getRegAuth() as $regAuth) {
-    printf('            <li>%s</li>%s', $regAuth, "\n");
-  }
-  printf('          </ul>%s', "\n");
-  printf('        </div>
+    foreach ($admin->getRegAuth() as $regAuth) {
+      printf('            <li>%s</li>%s', $regAuth, "\n");
+    }
+    printf('          </ul>%s', "\n");
+    printf('        </div>
       </div>%s', "\n");
+  } else {
+    printf('      <div class="row">
+        <div class="col">
+          ' . _('You are NOT registered for any registrationAuthorities') . '
+        </div>
+      </div>%s', "\n");
+  }
 }
+
 
 $html->showContentFooter();
 $html->showScripts($collapseIcons);

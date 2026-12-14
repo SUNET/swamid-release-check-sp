@@ -50,7 +50,6 @@ if (isset($_SERVER['saml_entitlement'])) {
         if (isset($_GET['show']) && $_GET['show'] == 'all') {
           $admin->setFullAdmin();
           $showAll = true;
-        } else {
         }
         $fullAdmin = true;
         break;

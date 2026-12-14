@@ -1,6 +1,7 @@
 <?php
 
 const HTML_NO_RUN = 'no run';
+const HTML_SPACE10 =  '          ';
 
 //Load composer's autoloader
 require_once '../html/vendor/autoload.php';
@@ -14,6 +15,7 @@ $federation = $config->getFederation();
 
 $html = $config->getExtendedClass('HTML');
 $admin = $config->getExtendedClass('Admin', '');
+$apiKey = $config->getExtendedClass('Admin\APIKey', '');
 $collapseIcons = array();
 
 $tab = isset($_GET['tab']) ? $_GET['tab'] : '';
@@ -151,25 +153,29 @@ if ($tab != '') {
         <div class="col">
           <h3>' . _('API Keys') . '</h3>%s', "\n");
         if (isset($_GET['removeKey']) && isset($_SERVER['saml_subject-id']) && isset($_GET['id'])) {
-          $admin->removeApiKey($_SERVER['saml_subject-id'], $_GET['id']);
-          print '          ' . _('Key removed') . ".<hr>\n";
+          $apiKey->removeApiKey($_SERVER['saml_subject-id'], $_GET['id']);
+          print HTML_SPACE10 . _('Key removed') . ".<hr>\n";
         }
         if (isset($_GET['addKey']) && isset($_SERVER['saml_subject-id']) && isset($_SERVER['saml_mail'])) {
           if (isset($_GET['regAuth'])) {
             if (isset($admin->getRegAuth()[$_GET['regAuth']]) || ($fullAdmin && $_GET['regAuth'] == '*')) {
-              if (sizeof($admin->getApiKeys($_SERVER['saml_subject-id'], $_GET['regAuth'])) > 2) {
-                printf('          ' . _('You already have %d keys registered.') . ' ' . _('Please remove one.'), 3);
+              if (sizeof($apiKey->getApiKeys($_SERVER['saml_subject-id'], $_GET['regAuth'])) > 2) {
+                printf(HTML_SPACE10 . _('You already have %d keys registered.') . ' ' . _('Please remove one.'), 3);
               } else {
-                $code = $admin->createApiKey($_SERVER['saml_subject-id'], $_GET['regAuth'], $_SERVER['saml_mail']);
+                $code = $apiKey->createApiKey($_SERVER['saml_subject-id'], $_GET['regAuth'], $_SERVER['saml_mail']);
                 printf(
-                  '          ' . _('API Key created.') . '<br>' . _('Please write this down.') .
+                  HTML_SPACE10 . _('API Key created.') . '<br>' . _('Please write this down.') .
                   '<b><pre>%s</pre></b>%s',
                   $code,
                   "\n"
                 );
               }
             } else {
-              printf('          ' . _("You doesn't have access to") . ' %s%s', $_GET['regAuth'], "\n");
+              printf(
+                HTML_SPACE10 . _("You doesn't have access to") . ' %s%s',
+                htmlspecialchars($_GET['regAuth']),
+                "\n"
+              );
             }
           } else {
             print "          " . _('Missing regAuth') . "\n";
@@ -179,7 +185,7 @@ if ($tab != '') {
         if (isset($_SERVER['saml_subject-id']) && isset($_SERVER['saml_mail'])) {
           $removeBase = sprintf('<a href=".?tab=apiKey%s&removeKey&id=', $queryStrShow);
           $removeTail = '"><button type="button" class="btn btn-danger">Remove</button></a>';
-          $admin->showApiKeys($_SERVER['saml_subject-id'], $removeBase, $removeTail);
+          $apiKey->showApiKeys($_SERVER['saml_subject-id'], $removeBase, $removeTail);
           printf('          %s%s', _('Add API Key for'), "\n");
           foreach ($admin->getRegAuth() as $regAuth) {
             printf(

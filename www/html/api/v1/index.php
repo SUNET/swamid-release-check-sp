@@ -6,6 +6,7 @@ require_once '../../vendor/autoload.php';
 $config = new \releasecheck\Configuration();
 
 $admin = $config->getExtendedClass('Admin', '');
+$apiKey = $config->getExtendedClass('Admin\APIKeys', '');
 $testSuite = $config->getExtendedClass('TestSuite', '');
 
 $headers = apache_request_headers();
@@ -22,7 +23,7 @@ if (!preg_match("/^Bearer\s+(.*)$/", $headers['Authorization'], $matches)) {
 }
 
 $token = substr($headers['Authorization'], 7);
-if (! $keyInfo = $admin->validateApiKey($token)) {
+if (! $keyInfo = $apiKey->validateApiKey($token)) {
   http_response_code(401);
   echo json_encode(["message" => "invalid API key"]);
   exit;

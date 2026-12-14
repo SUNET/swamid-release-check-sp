@@ -1120,8 +1120,6 @@ class Admin
     return $this->filteredRegAuth;
   }
 
-
-
   /**
    * Check if user have access to IdP
    *
@@ -1156,7 +1154,7 @@ class Admin
         WHERE `tests`.`testRun_id` = `testRuns`.`id`
           AND `testRuns`.`idp_id` = `idps`.`id`
           AND `test` = :Test';
-    if ((sizeof($this->filteredRegAuth) > 0) && ! $this->fullAdmin) {
+    if (!$this->fullAdmin) {
       $sql .= " AND `idps`.`registrationAuthority` IN ('" . implode("','", $this->filteredRegAuth) . "')";
     }
     $sql .= $selectedIdp

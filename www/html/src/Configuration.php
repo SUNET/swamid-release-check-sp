@@ -252,10 +252,23 @@ class Configuration
     }
     if ($dbVersion < 1) {
       $this->createTables();
-    } elseif ($dbVersion < 2) {
-      $this->db->query('ALTER TABLE `testRuns`
-          CHANGE `session` `session` varchar(40) DEFAULT NULL');
-      $this->db->query("UPDATE params SET value = 1 WHERE `id` = 'dbVersion'");
+    } elseif ($dbVersion < 3) {
+      if ($dbVersion < 2) {
+        $this->db->query('ALTER TABLE `testRuns`
+            CHANGE `session` `session` varchar(40) DEFAULT NULL');
+      }
+      $this->db->query(
+        'CREATE TABLE `apiKeys` (
+          `id` int(10) unsigned NOT NULL AUTO_INCREMENT,
+          `identifier` varchar(256) NOT NULL,
+          `regAuth` varchar(256) NOT NULL,
+          `key` varchar(256) NOT NULL,
+          `mail` varchar(256) DEFAULT NULL,
+          `expire` int(10) unsigned NOT NULL,
+          PRIMARY KEY (`id`)
+        );'
+      );
+      $this->db->query("UPDATE params SET value = 3 WHERE `id` = 'dbVersion'");
     }
   }
 
@@ -275,7 +288,7 @@ class Configuration
       );'
     );
     $this->db->query(
-      "INSERT INTO `params` (`id`, `value`) VALUES ('dbVersion', '2');"
+      "INSERT INTO `params` (`id`, `value`) VALUES ('dbVersion', '3');"
     );
 
     $this->db->query(
@@ -313,6 +326,18 @@ class Configuration
         `testResult` text DEFAULT NULL,
         KEY `testRun_id` (`testRun_id`),
         CONSTRAINT `tests_ibfk_1` FOREIGN KEY (`testRun_id`) REFERENCES `testRuns` (`id`) ON DELETE CASCADE
+      );'
+    );
+
+    $this->db->query(
+      'CREATE TABLE `apiKeys` (
+        `id` int(10) unsigned NOT NULL AUTO_INCREMENT,
+        `identifier` varchar(256) NOT NULL,
+        `regAuth` varchar(256) NOT NULL,
+        `key` varchar(256) NOT NULL,
+        `mail` varchar(256) DEFAULT NULL,
+        `expire` int(10) unsigned NOT NULL,
+        PRIMARY KEY (`id`)
       );'
     );
   }

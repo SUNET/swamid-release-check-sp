@@ -26,6 +26,7 @@ if (! $admin->checkAccess()) {
     $html->showScripts();
     exit;
 }
+$admin->setFullAdmin();
 printf('      <div class="row">
         <div class="col">%s', "\n");
 $admin->showNavTabs($tab);

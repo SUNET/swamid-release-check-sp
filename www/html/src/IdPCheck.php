@@ -44,11 +44,13 @@ class IdPCheck
 
   /**
    * array of expected attributes including description
+   * @var array<mixed> $expected
    */
   protected array $expected = array();
 
   /**
    * array of attributes that we show not warn about
+   * @var array<mixed> $nowarn
    */
   protected array $nowarn = array();
 
@@ -69,16 +71,18 @@ class IdPCheck
 
   /**
    * Status of tests
+   * @var array<mixed> $status
    */
   protected $status = array('ok' => array(), 'warning' => array(), 'error' => array(), 'testResult' => '');
 
   /**
    * Request adding ECS to Metadata
    */
-  protected $toListStr = 'to the list of supported ECs in metadata';
+  protected string $toListStr = 'to the list of supported ECs in metadata';
 
   /**
    * List of allow/expected values in eduPersonAssuance
+   * @var array<mixed> $rafAttributes
    */
   protected array $rafAttributes;
 
@@ -94,6 +98,7 @@ class IdPCheck
 
   /**
    * Possible ACCR to select from /check
+   * @var array<mixed> $accrOptions
    */
   protected array $accrOptions = array(
     'password' => array(
@@ -143,6 +148,10 @@ class IdPCheck
 
   /**
    * Constructor for singeltest
+   *
+   * @param string $test
+   *
+   * @return void
    */
   protected function __construct1($test) # NOSONAR
   {
@@ -151,6 +160,18 @@ class IdPCheck
 
   /**
    * Constructor for tests
+   *
+   * @param string $test
+   *
+   * @param string $testname
+   *
+   * @param string $testtab
+   *
+   * @param array<mixed> $expected
+   *
+   * @param array<mixed> $nowarn
+   *
+   * @return void
    */
   protected function __construct5($test, $testname, $testtab, $expected, $nowarn) # NOSONAR
   {
@@ -492,7 +513,9 @@ class IdPCheck
    *
    * @param string $title Title of table
    *
-   * @param array $attributeArray an array with keys and values
+   * @param array<mixed> $attributeArray an array with keys and values
+   *
+   * @param bool $showIcons
    *
    * @return void
    */
@@ -516,11 +539,11 @@ class IdPCheck
   /**
    * Save into SQL
    *
-   * @param array $okValues List of received expected attributes
+   * @param array<mixed> $okValues List of received expected attributes
    *
-   * @param array $missingValues List of missing attributes
+   * @param array<mixed> $missingValues List of missing attributes
    *
-   * @param array $extraValues List of attributes received that was NOT expected
+   * @param array<mixed> $extraValues List of attributes received that was NOT expected
    *
    * @return void
    */
@@ -602,7 +625,7 @@ class IdPCheck
   /**
    * Create a , separated list of all keys from an array
    *
-   * @param array $array List of keys
+   * @param array<mixed> $array List of keys
    *
    * @return string
    */
@@ -620,7 +643,7 @@ class IdPCheck
   /**
    * Create a , separated list of all keys and values from an array
    *
-   * @param array $array List of keys with values
+   * @param array<mixed> $array List of keys with values
    *
    * @return string
    */
@@ -641,9 +664,11 @@ class IdPCheck
    * * Check  if all attributes that are requied are sent
    * * Verify that announced support for EC is correct
    *
-   * @param array $attributes Attributes released
+   * @param array<mixed> $attributes Attributes released
    *
-   * @param array $ecs EC:s the IdP claims to support
+   * @param array<mixed> $ecs EC:s the IdP claims to support
+   *
+   * @return void
    */
   protected function checkRandS($attributes, $ecs)
   {
@@ -693,9 +718,11 @@ class IdPCheck
    * * Check  if all attributes that are requied are sent
    * * Verify that announced support for EC is correct
    *
-   * @param array $attributes Attributes released
+   * @param array<mixed> $attributes Attributes released
    *
-   * @param array $ecs EC:s the IdP claims to support
+   * @param array<mixed> $ecs EC:s the IdP claims to support
+   *
+   * @return void
    */
   protected function checkAnonymous($attributes, $ecs)
   {
@@ -735,9 +762,11 @@ class IdPCheck
    * * Check  if all attributes that are requied are sent
    * * Verify that announced support for EC is correct
    *
-   * @param array $attributes Attributes released
+   * @param array<mixed> $attributes Attributes released
    *
-   * @param array $ecs EC:s the IdP claims to support
+   * @param array<mixed> $ecs EC:s the IdP claims to support
+   *
+   * @return void
    */
   protected function checkPseudonymous($attributes, $ecs)
   {
@@ -810,9 +839,11 @@ class IdPCheck
    * * Check  if all attributes that are requied are sent
    * * Verify that announced support for EC is correct
    *
-   * @param array $attributes Attributes released
+   * @param array<mixed> $attributes Attributes released
    *
-   * @param array $ecs EC:s the IdP claims to support
+   * @param array<mixed> $ecs EC:s the IdP claims to support
+   *
+   * @return void
    */
   protected function checkPersonalized($attributes, $ecs)
   {
@@ -918,9 +949,11 @@ class IdPCheck
    * * Check  if all attributes that are requied are sent
    * * Verify that announced support for EC is correct
    *
-   * @param array $ecs EC:s the IdP claims to support
+   * @param array<mixed> $ecs EC:s the IdP claims to support
    *
    * @param string $ecsValue EC to check
+   *
+   * @return void
    */
   protected function checkCoCo($ecs, $ecsValue = '')
   {
@@ -949,11 +982,14 @@ class IdPCheck
    *
    * * Check  if all attributes that are requied are sent and in correct format
    *
-   * @param array $attributes Attributes released
+   * @param array<mixed> $attributes Attributes released
+   *
+   * @return void
    */
   protected function checkESI($attributes)
   {
     if (isset($attributes['schacPersonalUniqueCode'])) {
+      $this->status['testResult'] = 'schacPersonalUniqueCode OK';
       $rows = 0;
       foreach (explode(';', $attributes['schacPersonalUniqueCode']) as $row) {
         if (strtolower(substr($row, 0, 37)) == 'urn:schac:personaluniquecode:int:esi:') {
@@ -975,12 +1011,7 @@ class IdPCheck
       }
       if ($rows > 1) {
         $this->status['warning'][] = 'schacPersonalUniqueCode should only contain <b>one</b> value.';
-        if ($this->status['testResult'] == '') {
-          $this->status['testResult'] = 'More than one schacPersonalUniqueCode';
-        }
-      }
-      if ($this->status['testResult'] == '') {
-        $this->status['testResult'] = 'schacPersonalUniqueCode OK';
+        $this->status['testResult'] = 'More than one schacPersonalUniqueCode';
       }
     } else {
       $this->status['testResult'] = 'Missing schacPersonalUniqueCode';
@@ -992,9 +1023,9 @@ class IdPCheck
    *
    * Used by checkRAF and checkMFA
    *
-   * @param array $attributes
+   * @param array<mixed> $attributes
    *
-   * @param array $ac List of values from Assurance-Certification
+   * @param array<mixed> $ac List of values from Assurance-Certification
    *
    * @return void
    */
@@ -1064,9 +1095,9 @@ class IdPCheck
   /**
    * Checks values in eduPersonAssurance
    *
-   * @param array $attributes
+   * @param array<mixed> $attributes
    *
-   * @param array $ac List of values from Assurance-Certification
+   * @param array<mixed> $ac List of values from Assurance-Certification
    *
    * @return void
    */
@@ -1127,9 +1158,9 @@ class IdPCheck
   /**
    * Checks MFA response
    *
-   * @param array $attributes
+   * @param array<mixed> $attributes
    *
-   * @param array $ac List of values from Assurance-Certification
+   * @param array<mixed> $ac List of values from Assurance-Certification
    *
    * @param string $requestedAccr Requested AuthnContextRef
    *
@@ -1265,6 +1296,8 @@ class IdPCheck
 
   /**
    * Show status icons
+   *
+   * @return void
    */
   protected function showStatus()
   {
@@ -1288,7 +1321,7 @@ class IdPCheck
   /**
    * Fetch info about the IdP from Metadata
    *
-   * @return array
+   * @return array<mixed>
    */
   protected function getMetaInfo()
   {
@@ -1320,7 +1353,7 @@ class IdPCheck
   /**
    * Get a list of accrOptions
    *
-   * @return array
+   * @return array<mixed>
    */
   public function getAccrOptions()
   {

@@ -43,11 +43,14 @@ class IdPCheckSWAMID extends IdPCheck
    *
    * * Check  if all attributes that are requied are sent and in correct format
    *
-   * @param array $attributes Attributes released
+   * @param array<mixed> $attributes Attributes released
+   *
+   * @return void
    */
   protected function checkESI($attributes)
   {
     if (isset($attributes['schacPersonalUniqueCode'])) {
+      $this->status['testResult'] = 'schacPersonalUniqueCode OK';
       $rows = 0;
       foreach (explode(';', $attributes['schacPersonalUniqueCode']) as $row) {
         if (strtolower(substr($row, 0, 37)) == 'urn:schac:personaluniquecode:int:esi:') {
@@ -75,12 +78,7 @@ class IdPCheckSWAMID extends IdPCheck
       }
       if ($rows > 1) {
         $this->status['warning'] .= 'schacPersonalUniqueCode should only contain <b>one</b> value.<br>';
-        if ($this->status['testResult'] == '') {
-          $this->status['testResult'] = 'More than one schacPersonalUniqueCode';
-        }
-      }
-      if ($this->status['testResult'] == '') {
-        $this->status['testResult'] = 'schacPersonalUniqueCode OK';
+        $this->status['testResult'] = 'More than one schacPersonalUniqueCode';
       }
     } else {
       $this->status['testResult'] = 'Missing schacPersonalUniqueCode';
@@ -92,9 +90,9 @@ class IdPCheckSWAMID extends IdPCheck
    *
    * Used by checkRAF and checkMFA
    *
-   * @param array $attributes
+   * @param array<mixed> $attributes
    *
-   * @param array $ac List of values from Assurance-Certification
+   * @param array<mixed> $ac List of values from Assurance-Certification
    *
    * @return void
    */
@@ -209,9 +207,9 @@ class IdPCheckSWAMID extends IdPCheck
   /**
    * Checks values in eduPersonAssurance
    *
-   * @param array $attributes
+   * @param array<mixed> $attributes
    *
-   * @param array $ac List of values from Assurance-Certification
+   * @param array<mixed> $ac List of values from Assurance-Certification
    *
    * @return void
    */

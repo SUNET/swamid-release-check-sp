@@ -108,16 +108,19 @@ class IdPCheckSWAMID extends IdPCheck
       $this::S_ASSURANCE . '/al3' =>
         array ('level' => 'AL3', 'status' => 'NotExpected'),
 
-      self::RAF_BASE                   => array ('level' => 'AL1', 'status' => 'NotExpected'),
+      self::RAF_BASE => array ('level' => 'AL0', 'status' => 'Missing'),
+      self::RAF_BASE . '/version/2' => array ('level' => 'AL0', 'status' => 'NotExpected'),
+      self::RAF_BASE . '/ID/unique' => array ('level' => 'AL0', 'status' => 'NotExpected'),
+      self::RAF_BASE . '/ID/eppn-unique-no-reassign' => array ('level' => 'AL0', 'status' => 'NotExpected'),
+      self::RAF_BASE . '/ID/eppn-unique-reassign-1y' => array ('level' => 'AL0', 'status' => 'Not Allowed'),
+      self::RAF_LOW => array ('level' => 'AL1', 'status' => 'NotExpected'),
+      self::RAF_MEDIUM => array ('level' => 'AL2', 'status' => 'NotExpected'),
+      self::RAF_HIGH => array ('level' => 'AL3', 'status' => 'NotExpected'),
+      self::RAF_BASE . '/IAP/local-enterprise' => array ('level' => 'AL2', 'status' => 'NotExpected'),
+      self::RAF_BASE . '/ATP/ePA-1d' => array ('level' => 'AL0', 'status' => 'NotExpected'),
+      self::RAF_BASE . '/ATP/ePA-1m' => array ('level' => 'AL0', 'status' => 'NotExpected'),
       self::RAF_BASE . '/profile/cappuccino' => array ('level' => 'AL2', 'status' => 'NotExpected'),
       self::RAF_BASE . '/profile/espresso' => array ('level' => 'AL3', 'status' => 'NotExpected'),
-      self::RAF_BASE . '/ID/unique'    => array ('level' => 'AL1', 'status' => 'NotExpected'),
-      self::RAF_BASE . '/ID/eppn-unique-no-reassign' => array ('level' => 'AL1', 'status' => 'NotExpected'),
-      self::RAF_LOW      => array ('level' => 'AL1', 'status' => 'NotExpected'),
-      self::RAF_MEDIUM   => array ('level' => 'AL2', 'status' => 'NotExpected'),
-      self::RAF_HIGH     => array ('level' => 'AL3', 'status' => 'NotExpected'),
-      self::RAF_BASE . '/IAP/local-enterprise' => array ('level' => 'AL2', 'status' => 'NotExpected'),
-      self::RAF_BASE . '/ATP/ePA-1m'   => array ('level' => 'AL1', 'status' => 'NotExpected')
     );
     $this->idPAL = '';
     $this->idPApproved = 'None';
@@ -238,7 +241,7 @@ class IdPCheckSWAMID extends IdPCheck
     <h3>' . _('Received Assurance Values') . '</h3>
     <table class="table table-striped table-bordered">%s',
         $this->idPApproved,
-        $this->userAL == '' ? _('None') : $this->userAL,
+        $this->userAL == 'AL0' ? _('None') : $this->userAL,
         "\n"
       );
       foreach ($this->rafAttributes as $key => $data) {
@@ -260,7 +263,7 @@ class IdPCheckSWAMID extends IdPCheck
           default:
         }
       }
-      if ($this->userAL == '') {
+      if (!isset($attributes['eduPersonAssurance'])) {
         $this->status['infoText'] .= "    <tr><th>" . _("No Assurance information received") . "</th></tr>\n";
       }
       $this->status['infoText'] .= "    </table>\n";
@@ -269,7 +272,7 @@ class IdPCheckSWAMID extends IdPCheck
         $this->status['ok'][] = 'Identity Provider is approved for at least one SWAMID Identity Assurance Profiles.';
         $this->status['error'][] = 'Identity Provider is sending invalid Assurance information.';
         $this->status['testResult'] = 'Have Assurance Profile. Sends invalid Assurance information.';
-      } elseif ($this->userAL == '') {
+      } elseif ($this->userAL == 'AL0') {
         $this->status['ok'][] = 'Identity Provider is approved for at least one SWAMID Identity Assurance Profiles.';
         $this->status['error'][] = 'Missing Assurance information. Expected at least [[SWAMID_ASSURANCE]]/al1';
         $this->status['testResult'] = 'Have Assurance Profile. Missing [[SWAMID_ASSURANCE]]/al1 for user.';

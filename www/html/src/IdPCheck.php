@@ -85,7 +85,7 @@ class IdPCheck
   /**
    * Assurance level of user
    */
-  protected string $userAL = '';
+  protected string $userAL = 'AL0';
 
   /**
    * If IdP send an attribut that is not allowed
@@ -1001,16 +1001,19 @@ class IdPCheck
   protected function setupAssurance(array &$attributes, array &$ac)
   {
     $this->rafAttributes = array(
-      self::RAF_BASE                   => array ('level' => 'AL1', 'status' => 'Missing'),
+      self::RAF_BASE => array ('level' => 'AL0', 'status' => 'Missing'),
+      self::RAF_BASE . '/version/2' => array ('level' => 'AL0', 'status' => 'NotExpected'),
+      self::RAF_BASE . '/ID/unique' => array ('level' => 'AL0', 'status' => 'NotExpected'),
+      self::RAF_BASE . '/ID/eppn-unique-no-reassign' => array ('level' => 'AL0', 'status' => 'NotExpected'),
+      self::RAF_BASE . '/ID/eppn-unique-reassign-1y' => array ('level' => 'AL0', 'status' => 'NotExpected'),
+      self::RAF_LOW => array ('level' => 'AL1', 'status' => 'NotExpected'),
+      self::RAF_MEDIUM => array ('level' => 'AL2', 'status' => 'NotExpected'),
+      self::RAF_HIGH => array ('level' => 'AL3', 'status' => 'NotExpected'),
+      self::RAF_BASE . '/IAP/local-enterprise' => array ('level' => 'AL0', 'status' => 'NotExpected'),
+      self::RAF_BASE . '/ATP/ePA-1d' => array ('level' => 'AL0', 'status' => 'NotExpected'),
+      self::RAF_BASE . '/ATP/ePA-1m' => array ('level' => 'AL0', 'status' => 'NotExpected'),
       self::RAF_BASE . '/profile/cappuccino' => array ('level' => 'AL2', 'status' => 'NotExpected'),
       self::RAF_BASE . '/profile/espresso' => array ('level' => 'AL3', 'status' => 'NotExpected'),
-      self::RAF_BASE . '/ID/unique'    => array ('level' => 'AL1', 'status' => 'NotExpected'),
-      self::RAF_BASE . '/ID/eppn-unique-no-reassign' => array ('level' => 'AL1', 'status' => 'NotExpected'),
-      self::RAF_LOW      => array ('level' => 'AL1', 'status' => 'NotExpected'),
-      self::RAF_MEDIUM   => array ('level' => 'AL2', 'status' => 'NotExpected'),
-      self::RAF_HIGH     => array ('level' => 'AL3', 'status' => 'NotExpected'),
-      self::RAF_BASE . '/IAP/local-enterprise' => array ('level' => 'AL2', 'status' => 'NotExpected'),
-      self::RAF_BASE . '/ATP/ePA-1m'   => array ('level' => 'AL1', 'status' => 'NotExpected')
     );
 
     # Fetch user AL level
@@ -1079,7 +1082,7 @@ class IdPCheck
     </table>
     <h3>' . _('Received Assurance Values') . '</h3>
     <table class="table table-striped table-bordered">%s',
-      $this->userAL == '' ? _('None') : $this->userAL,
+      $this->userAL == 'AL0' ? _('None') : $this->userAL,
       "\n"
     );
     foreach ($this->rafAttributes as $key => $data) {
@@ -1101,7 +1104,7 @@ class IdPCheck
         default:
       }
     }
-    if ($this->userAL == '') {
+    if (!isset($attributes['eduPersonAssurance'])) {
       $this->status['infoText'] .= "    <tr><th>" . _("No Assurance information received") . "</th></tr>\n";
     }
     $this->status['infoText'] .= "    </table>\n";
@@ -1109,7 +1112,7 @@ class IdPCheck
     if ($this->notAllowed) {
       $this->status['error'][] = 'Identity Provider is sending invalid Assurance information.';
       $this->status['testResult'] = 'Sends invalid Assurance information.';
-    } elseif ($this->userAL == '') {
+    } elseif ($this->userAL == 'AL0') {
       $this->status['error'][] = 'Missing Assurance information. Expected at least [[RAF_ASSURANCE]]';
       $this->status['testResult'] = 'Missing [[RAF_ASSURANCE]] for user.';
     } elseif ($missing) {
